@@ -218,6 +218,8 @@ private val faqItems = listOfNotNull(
 →「TickAt」を選んで配置する
 
 一部の機種では「Android ウィジェット」の中に表示される場合があります。
+
+配置した直後に「タップして開始」と出たときは、ウィジェットをタップしてください。アプリが開き、ウィジェットに時刻が表示されます。
         """.trimIndent()
     ),
     HelpItem(
