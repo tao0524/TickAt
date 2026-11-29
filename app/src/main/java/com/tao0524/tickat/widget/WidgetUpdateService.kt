@@ -166,12 +166,6 @@ class WidgetUpdateService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     private fun startSettingsObserver() {
-        val prefs = getSharedPreferences("tickat_ghost_cleanup", Context.MODE_PRIVATE)
-        if (!prefs.getBoolean("cleaned", false)) {
-            val widgetPrefs = getSharedPreferences("tickat_widget_ids", Context.MODE_PRIVATE)
-            widgetPrefs.edit().clear().apply()
-            prefs.edit().putBoolean("cleaned", true).apply()
-        }
         val ids = TickAtWidgetReceiver.loadWidgetIds(this)
         for (id in ids) {
             startSettingsObserverForWidget(id)
