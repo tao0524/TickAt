@@ -58,11 +58,16 @@ class TickAtWidgetReceiver : AppWidgetProvider() {
     ) {
         super.onAppWidgetOptionsChanged(context, appWidgetManager, appWidgetId, newOptions)
         saveWidgetIds(context, listOf(appWidgetId))
-        context.startForegroundService(
-            Intent(context, WidgetUpdateService::class.java).apply {
-                putExtra(WidgetUpdateService.EXTRA_WIDGET_IDS, intArrayOf(appWidgetId))
-            }
-        )
+        try {
+            context.startForegroundService(
+                Intent(context, WidgetUpdateService::class.java).apply {
+                    putExtra(WidgetUpdateService.EXTRA_WIDGET_IDS, intArrayOf(appWidgetId))
+                }
+            )
+        } catch (e: Exception) {
+            // Android 12 以上では、時計の仕組みが止まっているときに、ここ（裏）からは始められない（ForegroundServiceStartNotAllowedException）。
+            // アプリが止まらないように受け止める。番号は上で保存してあるので、アプリを開けば時計が始まる
+        }
     }
 
     override fun onDeleted(context: Context, appWidgetIds: IntArray) {
