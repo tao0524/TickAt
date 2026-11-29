@@ -1,10 +1,14 @@
 package com.tao0524.tickat.widget
 
+import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.widget.RemoteViews
+import com.tao0524.tickat.MainActivity
+import com.tao0524.tickat.R
 import com.tao0524.tickat.ui.screen.settings.displaySettingsDataStore
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -24,6 +28,8 @@ class TickAtWidgetReceiver : AppWidgetProvider() {
             )
         } catch (e: Exception) {
             // HyperOS: バックグラウンドからの起動を無視（onAppWidgetOptionsChangedで再起動される）
+            // 時計の仕組みが動いていなければ、押すとアプリが開く画面を出す
+            showTapToStart(context, appWidgetIds)
         }
     }
 
@@ -67,6 +73,8 @@ class TickAtWidgetReceiver : AppWidgetProvider() {
         } catch (e: Exception) {
             // Android 12 以上では、時計の仕組みが止まっているときに、ここ（裏）からは始められない（ForegroundServiceStartNotAllowedException）。
             // アプリが止まらないように受け止める。番号は上で保存してあるので、アプリを開けば時計が始まる
+            // 時計の仕組みが動いていなければ、押すとアプリが開く画面を出す（押してアプリが開くと、時計が始まる）
+            showTapToStart(context, intArrayOf(appWidgetId))
         }
     }
 
@@ -87,6 +95,23 @@ class TickAtWidgetReceiver : AppWidgetProvider() {
             context.startForegroundService(
                 Intent(context, WidgetUpdateService::class.java)
             )
+        }
+
+        // 時計の仕組み（WidgetUpdateService）が動いていないときだけ、「--:--」と「タップして開始」の画面を送り、押すとアプリが開くようにする。
+        // 動いているときは送らない（送ると、時計がいったん消えるため）。画面を送るのは裏からでもできる（仕組みを始める必要はない）
+        fun showTapToStart(context: Context, appWidgetIds: IntArray) {
+            if (WidgetUpdateService.isRunning || appWidgetIds.isEmpty()) return
+            // 押したときの開き方は、時計の画面（TickAtWidget.buildViews）と同じ
+            val intent = Intent(context, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            }
+            val pendingIntent = PendingIntent.getActivity(
+                context, 0, intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            val views = RemoteViews(context.packageName, R.layout.tickat_widget_tap_to_start)
+            views.setOnClickPendingIntent(R.id.widget_tap_root, pendingIntent)
+            AppWidgetManager.getInstance(context).updateAppWidget(appWidgetIds, views)
         }
 
         fun saveWidgetIds(context: Context, newIds: List<Int>) {

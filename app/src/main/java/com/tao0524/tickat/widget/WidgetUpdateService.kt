@@ -86,6 +86,9 @@ class WidgetUpdateService : Service() {
 
     companion object {
         const val EXTRA_WIDGET_IDS = "extra_widget_ids"
+        // 時計の仕組みが今動いているか（ウィジェットの受け取り側が、押すとアプリが開く画面を出すかを決めるために見る）
+        @Volatile var isRunning = false
+            private set
     }
 
     private val observerStartedIds = mutableSetOf<Int>()
@@ -134,6 +137,7 @@ class WidgetUpdateService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        isRunning = true
         startForegroundWithNotification()
         val filter = IntentFilter().apply {
             addAction(Intent.ACTION_SCREEN_ON)
@@ -157,6 +161,7 @@ class WidgetUpdateService : Service() {
 
     override fun onDestroy() {
         super.onDestroy()
+        isRunning = false
         stopTicking()
         settingsJob?.cancel()
         unregisterReceiver(screenReceiver)
