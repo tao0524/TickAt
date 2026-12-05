@@ -79,10 +79,6 @@ class MainActivity : ComponentActivity() {
             }
         }
 
-        startForegroundService(
-            Intent(this, com.tao0524.tickat.widget.WidgetUpdateService::class.java)
-        )
-
         val db         = AppDatabase.getInstance(applicationContext)
         val repository = TaskRepository(db.taskDao())
 
@@ -177,5 +173,16 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         TaskAlertService.stopFromNotificationTap(this, intent)
+    }
+
+    // 画面が前に出てきたとき、時計が止まっていれば始める
+    // （アプリが開いたままウィジェットを押したときも、ここで始まる）
+    override fun onResume() {
+        super.onResume()
+        if (!com.tao0524.tickat.widget.WidgetUpdateService.isRunning) {
+            startForegroundService(
+                Intent(this, com.tao0524.tickat.widget.WidgetUpdateService::class.java)
+            )
+        }
     }
 }
