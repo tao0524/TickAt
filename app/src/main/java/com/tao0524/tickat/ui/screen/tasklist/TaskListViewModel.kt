@@ -19,7 +19,8 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import com.tao0524.tickat.ui.screen.settings.displaySettingsDataStore
 import kotlinx.coroutines.flow.map
 
-private val KEY_GUIDE_STEP = intPreferencesKey("guide_step")
+// 「TickAtへようこそ！」の説明の進み具合。1〜3 は説明の途中（ReviewRequest.kt でも使う）
+internal val KEY_GUIDE_STEP = intPreferencesKey("guide_step")
 private val KEY_HINT_TASKLIST = booleanPreferencesKey("hint_tasklist")
 
 class TaskListViewModel(

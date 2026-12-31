@@ -42,6 +42,8 @@ fun AppNavigation(
     repository: TaskRepository,
     startWithOnboarding: Boolean = false,
     onOnboardingComplete: () -> Unit = {},
+    // 予定を保存して一覧に戻ったとき。渡すのは、いま一覧の画面が出ているかを調べる関数
+    onTaskSaved: (isListShown: () -> Boolean) -> Unit = {},
     navController: NavHostController = rememberNavController()
 ) {
     val context = LocalContext.current
@@ -82,14 +84,19 @@ fun AppNavigation(
                     ?.savedStateHandle
                     ?.get<String>("taskId") ?: ""
             }.ifEmpty { null }
+            val closeEdit: () -> Unit = {
+                navController.previousBackStackEntry
+                    ?.savedStateHandle
+                    ?.remove<String>("taskId")
+                navController.popBackStack()
+            }
             TaskEditScreen(
                 taskId    = taskId,
                 viewModel = viewModel(factory = factory),
-                onDone    = {
-                    navController.previousBackStackEntry
-                        ?.savedStateHandle
-                        ?.remove<String>("taskId")
-                    navController.popBackStack()
+                onDone    = closeEdit,
+                onSaved   = {
+                    closeEdit()
+                    onTaskSaved { navController.currentDestination?.route == Screen.TaskList.route }
                 }
             )
         }

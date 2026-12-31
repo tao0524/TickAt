@@ -85,6 +85,8 @@ dependencies {
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.coil.compose)
     implementation("androidx.core:core-splashscreen:1.0.1")
+    // Google Play のレビューのカード（In-App Review）。使うのは ui/component/ReviewRequest.kt
+    implementation(libs.play.review)
 
     coreLibraryDesugaring(libs.android.desugar.jdk)
 

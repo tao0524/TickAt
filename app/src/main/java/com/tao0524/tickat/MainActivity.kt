@@ -28,6 +28,7 @@ import com.tao0524.tickat.ui.component.FULL_SCREEN_PROMPT_TITLE
 import com.tao0524.tickat.ui.component.FULL_SCREEN_PROMPT_MESSAGE
 import com.tao0524.tickat.ui.component.needsFullScreenPermission
 import com.tao0524.tickat.ui.component.openFullScreenPermissionSettings
+import com.tao0524.tickat.ui.component.requestReviewIfEligible
 import com.tao0524.tickat.ui.component.RepeatDaysDialog
 import com.tao0524.tickat.ui.component.withChosenRepeatDays
 import com.tao0524.tickat.domain.model.Task
@@ -130,6 +131,11 @@ class MainActivity : ComponentActivity() {
                             // 新しく入れた人には、はじめての案内が終わった直後に1回出す
                             if (!fullScreenPromptShown && needsFullScreenPermission(this@MainActivity)) {
                                 showFullScreenPrompt = true
+                            }
+                        },
+                        onTaskSaved = { isListShown ->
+                            lifecycleScope.launch {
+                                requestReviewIfEligible(this@MainActivity, isListShown)
                             }
                         }
                     )

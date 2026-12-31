@@ -170,7 +170,9 @@ private fun TimePickerField(
 fun TaskEditScreen(
     taskId: String?,
     viewModel: TaskEditViewModel,
-    onDone: () -> Unit
+    onDone: () -> Unit,
+    // 「保存」で保存が終わったとき（onDone は、保存せずに戻るとき）
+    onSaved: () -> Unit
 ) {
     LaunchedEffect(taskId) { taskId?.let { viewModel.load(it) } }
     val state by viewModel.state.collectAsState()
@@ -214,7 +216,7 @@ fun TaskEditScreen(
                     .padding(horizontal = 20.dp, vertical = 16.dp)
             ) {
                 Button(
-                    onClick = { viewModel.save(onDone) },
+                    onClick = { viewModel.save(onSaved) },
                     modifier = Modifier.fillMaxWidth(),
                     enabled = isSaveEnabled,
                     colors = ButtonDefaults.buttonColors(
