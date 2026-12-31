@@ -1,0 +1,4 @@
+<resources>
+    <!-- 確認用の版（debug）だけの名前。公開する版は app/src/main/res/values/strings.xml の「TickAt」のまま -->
+    <string name="app_name">TickAt 確認用</string>
+</resources>

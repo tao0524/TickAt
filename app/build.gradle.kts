@@ -34,6 +34,11 @@ android {
     }
 
     buildTypes {
+        // Android Studio の ▶ で入れる確認用の版。Play ストアの版と同じスマホに両方入れられるように、別の ID にする
+        // （名前は app/src/debug/res/values/strings.xml の「TickAt 確認用」。公開する版には影響しない）
+        debug {
+            applicationIdSuffix = ".debug"
+        }
         release {
             // R8 でコードを縮小・最適化・難読化する（Google Play の DEX コードの最適化の要件。2027年2月から）
             isMinifyEnabled = true
