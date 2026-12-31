@@ -1,6 +1,8 @@
 package com.tao0524.tickat.widget
 
 import android.content.Context
+import android.content.Intent
+import android.provider.AlarmClock
 import com.tao0524.tickat.domain.model.RepeatType
 import com.tao0524.tickat.domain.model.Task
 import com.tao0524.tickat.domain.model.TaskType
@@ -22,6 +24,13 @@ private fun withAmPm(hour: Int, text: String, label: AmPmLabel): String =
 internal data class MessageParts(val before: String = "", val name: String = "", val after: String = "") {
     val text: String get() = before + name + after
 }
+
+// 「アラームをセットする」「アラームを表示する」の呼び出しに応じるアプリなら、時計アプリ（アラームアプリ）とみなす。
+// Android 11 以降でこの確認ができるように、AndroidManifest.xml の <queries> に同じ2つの呼び出しを書いてある
+private fun isAlarmClockApp(context: Context, packageName: String): Boolean =
+    listOf(AlarmClock.ACTION_SET_ALARM, AlarmClock.ACTION_SHOW_ALARMS).any { action ->
+        context.packageManager.queryIntentActivities(Intent(action).setPackage(packageName), 0).isNotEmpty()
+    }
 
 // ウィジェットの時計の下に出す行（メッセージ）を決める。
 // ホーム画面のウィジェット（WidgetUpdateService）と、表示設定のプレビュー（SettingsScreen）の両方がこの関数を使う。
@@ -119,9 +128,10 @@ internal fun buildMessageParts(
         } else if (settings.showNextAlarm) {
             val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as android.app.AlarmManager
             val nextAlarm = alarmManager.nextAlarmClock
+            // 「次のアラーム」には、カレンダーのお知らせなど、時計アプリ以外が登録したものも入る。時計アプリが登録したものだけを出す。
+            // 登録したアプリが分からない（null）ときも出さない（Android 15・16 の公開ソースでは、TickAt から見えないアプリの名前は null で返る）
             val creatorPkg = nextAlarm?.showIntent?.creatorPackage
-            val isXiaomiCalendar = creatorPkg == "com.xiaomi.calendar"
-            if (nextAlarm?.showIntent != null && !isXiaomiCalendar) {
+            if (nextAlarm != null && creatorPkg != null && isAlarmClockApp(context, creatorPkg)) {
                 val cal = java.util.Calendar.getInstance().apply { timeInMillis = nextAlarm.triggerTime }
                 val isSystemAlarm = cal.get(java.util.Calendar.HOUR_OF_DAY) == 0
                         && cal.get(java.util.Calendar.MINUTE) == 0
